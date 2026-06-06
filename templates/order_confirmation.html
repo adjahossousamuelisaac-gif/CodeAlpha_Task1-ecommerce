@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Commande confirmée - StyleShop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-8 col-md-10">
+        <!-- HEADER DE SUCCÈS -->
+        <div class="text-center py-4 mb-4">
+            <div class="success-checkmark-wrapper mb-3 animate-bounce">
+                <span class="success-icon-badge"><i class="fas fa-check-circle fa-4x text-success"></i></span>
+            </div>
+            <h1 class="display-5 font-outfit fw-bold text-dark">Merci pour votre commande !</h1>
+            <p class="lead text-muted font-inter">Votre commande a bien été enregistrée avec succès.</p>
+            <p class="text-muted small font-inter">Un email récapitulatif contenant les détails et le suivi vous a été envoyé.</p>
+        </div>
+        
+        <!-- CARD DE DÉTAILS DE COMMANDE -->
+        <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-glass-card mb-5">
+            <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                <h5 class="mb-0 font-outfit fw-bold"><i class="fas fa-receipt me-2"></i>Détails de la commande #{{ order.id }}</h5>
+            </div>
+            
+            <div class="card-body p-4 p-md-5 font-inter">
+                <!-- Métadonnées Commande -->
+                <div class="row g-3 mb-4 text-muted small pb-3 border-bottom">
+                    <div class="col-sm-6">
+                        <strong>Date de commande :</strong> {{ order.created_at|date:"d/m/Y H:i" }}
+                    </div>
+                    <div class="col-sm-6">
+                        <strong>Statut de préparation :</strong> 
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 fw-semibold">
+                            {% if order.status == 'pending' %}En attente{% elif order.status == 'processing' %}Préparation{% elif order.status == 'completed' %}Terminée{% else %}Annulée{% endif %}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Articles commandés -->
+                <h6 class="font-outfit fw-bold text-dark mb-3"><i class="fas fa-box-open me-2"></i>Articles Commandés</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table align-middle">
+                        <thead class="table-light text-uppercase tracking-wider" style="font-size: 0.75rem;">
+                            <tr>
+                                <th class="border-0">Produit</th>
+                                <th class="border-0 text-center">Quantité</th>
+                                <th class="border-0 text-end">Prix unitaire</th>
+                                <th class="border-0 text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            {% for item in order.items.all %}
+                            <tr class="border-bottom">
+                                <td class="py-2.5 fw-semibold text-dark">{{ item.product.name }}</td>
+                                <td class="py-2.5 text-center">{{ item.quantity }}</td>
+                                <td class="py-2.5 text-end">{{ item.price }} €</td>
+                                <td class="py-2.5 text-end fw-bold text-dark">{{ item.get_total_price }} €</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-end border-0">Total Commandé :</td>
+                                <td class="text-end border-0 text-gradient fs-5">{{ order.total_amount }} €</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <!-- Adresse de livraison -->
+                <div class="p-3 bg-light rounded-3 mb-4">
+                    <h6 class="font-outfit fw-bold text-dark mb-2"><i class="fas fa-shipping-fast me-2"></i>Adresse de livraison</h6>
+                    <p class="mb-0 text-muted small lh-lg">
+                        <strong>Destinataire :</strong> {{ order.full_name }}<br>
+                        <strong>Adresse :</strong> {{ order.address }}<br>
+                        <strong>Ville & CP :</strong> {{ order.postal_code }} {{ order.city }}<br>
+                        <strong>Tél :</strong> {{ order.phone }}
+                    </p>
+                </div>
+                
+                <hr class="my-4 opacity-10">
+                
+                <!-- Actions de navigation -->
+                <div class="d-flex flex-sm-row flex-column gap-3 justify-content-center">
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2.5 font-outfit">
+                        <i class="fas fa-user-circle me-2"></i>Accéder à mon espace
+                    </a>
+                    <a href="{% url 'home' %}" class="btn btn-gradient rounded-pill px-4 py-2.5 font-outfit">
+                        <i class="fas fa-home me-2"></i>Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - StyleShop Collection Mode{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- BREADCRUMB DE HAUT DE PAGE -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb font-inter">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'products_list' %}" class="text-decoration-none">Boutique</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.category.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-glass-card mb-5">
+            <div class="row g-0">
+                <!-- COLONNE IMAGE DU PRODUIT -->
+                <div class="col-md-6 position-relative">
+                    <div class="product-detail-img-container h-100 min-h-400 d-flex align-items-center justify-content-center bg-light-gradient">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="img-fluid w-100 h-100 object-fit-cover transition-zoom" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center py-5">
+                                {% if "chaussure" in product.category.name|lower %}
+                                    <i class="fas fa-shoe-prints fa-6x text-muted opacity-50"></i>
+                                {% elif "accessoire" in product.category.name|lower %}
+                                    <i class="fas fa-gem fa-6x text-muted opacity-50"></i>
+                                {% elif "parfum" in product.category.name|lower %}
+                                    <i class="fas fa-spray-can-sparkles fa-6x text-muted opacity-50"></i>
+                                {% else %}
+                                    <i class="fas fa-tshirt fa-6x text-muted opacity-50"></i>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        <span class="badge bg-dark-glass position-absolute top-0 start-0 m-4 font-outfit px-3 py-2">
+                            {{ product.get_gender_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- COLONNE INFORMATIONS PRODUIT -->
+                <div class="col-md-6">
+                    <div class="card-body p-lg-5 p-4 d-flex flex-column h-100 justify-content-between">
+                        <div>
+                            <!-- Marque et Catégorie -->
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <span class="text-uppercase text-muted-brand tracking-wider font-inter fw-bold" style="font-size: 0.8rem;">
+                                    {{ product.brand|default:"StyleShop" }}
+                                </span>
+                                <span class="badge bg-light text-dark font-inter px-3 py-1.5 border">{{ product.category.name }}</span>
+                            </div>
+
+                            <!-- Nom du produit -->
+                            <h1 class="display-6 font-outfit fw-bold mb-3 text-dark">{{ product.name }}</h1>
+
+                            <!-- Évaluation fictive élégante (pour faire premium) -->
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="text-warning me-2" style="font-size: 0.9rem;">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                                <span class="text-muted small font-inter">(4.5/5 - 12 avis client)</span>
+                            </div>
+
+                            <!-- Prix -->
+                            <div class="mb-4">
+                                <span class="price-text display-5 fw-extrabold text-gradient">{{ product.price }} €</span>
+                            </div>
+
+                            <hr class="my-4 opacity-10">
+
+                            <!-- Spécifications techniques -->
+                            <div class="row g-3 mb-4 font-inter text-muted small">
+                                {% if product.material %}
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-info-circle text-primary me-2"></i>
+                                            <span><strong>Composition :</strong> {{ product.material }}</span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-box text-primary me-2"></i>
+                                        <span>
+                                            <strong>Disponibilité :</strong> 
+                                            {% if product.stock > 0 %}
+                                                <span class="text-success fw-medium">En stock ({{ product.stock }})</span>
+                                            {% else %}
+                                                <span class="text-danger fw-medium">Indisponible</span>
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-4">
+                                <h6 class="font-outfit fw-semibold text-dark mb-2">Description du produit</h6>
+                                <p class="text-muted font-inter small lh-lg mb-0">{{ product.description }}</p>
+                            </div>
+                        </div>
+
+                        <!-- AJOUT AU PANIER -->
+                        <div class="mt-4 pt-3 border-top">
+                            {% if product.stock > 0 %}
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-sm-4">
+                                        <label for="quantity" class="form-label font-outfit fw-semibold mb-2">Quantité</label>
+                                        <div class="input-group qty-selector" style="height: 48px;">
+                                            <button class="btn btn-outline-secondary btn-qty-detail-dec" type="button">-</button>
+                                            <input type="number" id="quantity" class="form-control text-center p-0 qty-input" value="1" min="1" max="{{ product.stock }}" readonly>
+                                            <button class="btn btn-outline-secondary btn-qty-detail-inc" type="button">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-8">
+                                        <button id="add-to-cart-btn" class="btn btn-gradient btn-lg rounded-pill w-100 py-2.5 font-outfit d-flex align-items-center justify-content-center" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}">
+                                            <i class="fas fa-shopping-basket me-2"></i>Ajouter au panier
+                                        </button>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg rounded-pill w-100 py-3 font-outfit cursor-not-allowed" disabled>
+                                    <i class="fas fa-times-circle me-2"></i>Article en rupture de stock
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

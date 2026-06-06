@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Panier - StyleShop Boutique Mode{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column mb-4">
+    <h1 class="font-outfit fw-bold text-dark mb-1"><i class="fas fa-shopping-bag text-primary me-2"></i>Mon Panier</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Panier</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- CONTAINER DU PANIER (AJAX DYNAMIQUE) -->
+<div id="cart-container-wrapper">
+    {% if cart.items.all %}
+        <div class="row g-4">
+            <!-- LISTE DES ARTICLES -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0" id="cart-table">
+                                <thead class="table-light font-outfit text-uppercase tracking-wider" style="font-size: 0.8rem;">
+                                    <tr>
+                                        <th scope="col" class="py-3 ps-4 border-0">Produit</th>
+                                        <th scope="col" class="py-3 border-0">Prix unitaire</th>
+                                        <th scope="col" class="py-3 border-0">Quantité</th>
+                                        <th scope="col" class="py-3 border-0">Total</th>
+                                        <th scope="col" class="py-3 pe-4 border-0"></th>
+                                    </tr>
+                                </thead>
+                                <tbody class="font-inter">
+                                    {% for item in cart.items.all %}
+                                    <tr class="cart-item-row-page border-bottom" data-item-id="{{ item.id }}" id="cart-row-{{ item.id }}">
+                                        <!-- Produit -->
+                                        <td class="py-4 ps-4">
+                                            <div class="d-flex align-items-center">
+                                                {% if item.product.image %}
+                                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded-3 me-3" style="width: 70px; height: 70px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="rounded-3 me-3 bg-secondary d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
+                                                        <i class="fas fa-image text-white fa-lg"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1 fw-bold text-dark">{{ item.product.name }}</h6>
+                                                    <span class="text-muted small d-block mb-1">{{ item.product.brand|default:"StyleShop" }}</span>
+                                                    <span class="badge bg-light text-muted border font-xs">{{ item.product.get_gender_display }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <!-- Prix Unitaire -->
+                                        <td class="py-4">
+                                            <span class="fw-medium text-dark">{{ item.product.price }} €</span>
+                                        </td>
+                                        <!-- Quantité -->
+                                        <td class="py-4">
+                                            <div class="input-group input-group-sm qty-selector rounded-pill overflow-hidden border" style="width: 100px;">
+                                                <button class="btn btn-qty-page-dec px-2" type="button" data-item-id="{{ item.id }}">-</button>
+                                                <input type="number" class="form-control text-center p-0 qty-page-input border-0 bg-transparent fw-semibold" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" data-item-id="{{ item.id }}" data-url="{% url 'update_cart' item.id %}" readonly>
+                                                <button class="btn btn-qty-page-inc px-2" type="button" data-item-id="{{ item.id }}">+</button>
+                                            </div>
+                                        </td>
+                                        <!-- Total de l'article -->
+                                        <td class="py-4">
+                                            <span class="fw-bold text-dark item-total-price-text" id="item-total-{{ item.id }}">{{ item.get_total_price }} €</span>
+                                        </td>
+                                        <!-- Action Suppression -->
+                                        <td class="py-4 pe-4 text-end">
+                                            <button class="btn btn-circle btn-sm btn-outline-danger remove-page-item" data-url="{% url 'remove_from_cart' item.id %}" data-item-id="{{ item.id }}" title="Supprimer cet article">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARD DE RÉCAPITULATIF (RÉSULTATS DE COMMANDE) -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top" style="top: 100px;">
+                    <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                        <h5 class="mb-0 font-outfit fw-bold"><i class="fas fa-receipt me-2"></i>Récapitulatif</h5>
+                    </div>
+                    <div class="card-body p-4 font-inter">
+                        <div class="d-flex justify-content-between mb-3 text-muted">
+                            <span>Sous-total</span>
+                            <span class="fw-medium text-dark cart-page-subtotal">{{ cart.get_total_price }} €</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-muted">
+                            <span>Livraison</span>
+                            <span class="text-success fw-semibold">Gratuite</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 text-muted">
+                            <span>TVA incluse</span>
+                            <span class="small">(20%)</span>
+                        </div>
+                        <hr class="my-4 opacity-10">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="font-outfit fw-semibold text-dark fs-5">Total TTC</span>
+                            <span class="fs-3 fw-bold text-gradient cart-page-total">{{ cart.get_total_price }} €</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'checkout' %}" class="btn btn-gradient py-3 rounded-pill shadow-sm font-outfit">
+                                <i class="fas fa-check-circle me-2"></i>Passer Commande
+                            </a>
+                            <a href="{% url 'products_list' %}" class="btn btn-outline-secondary py-3 rounded-pill font-outfit">
+                                <i class="fas fa-arrow-left me-2"></i>Continuer les Achats
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- LAYOUT DU PANIER VIDE -->
+        <div class="card border-0 shadow-sm rounded-5 py-5 text-center bg-glass-card">
+            <div class="card-body py-5">
+                <div class="empty-cart-icon mb-4 animate-bounce">
+                    <i class="fas fa-shopping-cart fa-5x text-muted opacity-50"></i>
+                </div>
+                <h2 class="font-outfit fw-bold text-dark mb-2">Votre Panier est vide</h2>
+                <p class="text-muted max-w-sm mx-auto mb-4 font-inter small">
+                    Il semble que vous n'ayez aucun produit dans votre panier pour le moment. Explorez nos dernières collections de mode.
+                </p>
+                <a href="{% url 'products_list' %}" class="btn btn-gradient btn-lg rounded-pill px-5 py-3 shadow-md font-outfit">
+                    <i class="fas fa-store me-2"></i>Découvrir la Boutique
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

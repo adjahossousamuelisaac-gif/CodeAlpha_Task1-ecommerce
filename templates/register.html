@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Créer un compte - StyleShop{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-lg-7 col-md-9">
+        <div class="card border-0 shadow-lg rounded-5 overflow-hidden auth-card bg-glass-card">
+            <!-- Header de carte d'inscription -->
+            <div class="card-header bg-gradient-dark text-white text-center py-4 border-0 position-relative">
+                <span class="auth-icon-badge mb-2"><i class="fas fa-user-plus fa-lg text-white"></i></span>
+                <h3 class="font-outfit fw-bold mb-0">Créer un compte</h3>
+                <p class="text-white-50 small font-inter mb-0 mt-1">Rejoignez-nous pour sauvegarder vos paniers et commandes</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5 font-inter">
+                <form method="POST" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Nom d'utilisateur -->
+                        <div class="col-12">
+                            <label for="id_username" class="form-label fw-semibold text-muted small">Nom d'utilisateur *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-user"></i></span>
+                                <input type="text" name="username" id="id_username" class="form-control bg-light border-start-0" placeholder="Ex: jeandupont" required>
+                            </div>
+                            <div class="form-text text-muted small mt-1" style="font-size: 0.75rem;">
+                                Max 150 caractères. Lettres, chiffres et @/./+/-/_ uniquement.
+                            </div>
+                        </div>
+                        
+                        <!-- Prénom et Nom -->
+                        <div class="col-md-6">
+                            <label for="id_first_name" class="form-label fw-semibold text-muted small">Prénom *</label>
+                            <input type="text" name="first_name" id="id_first_name" class="form-control bg-light" placeholder="Jean" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_last_name" class="form-label fw-semibold text-muted small">Nom *</label>
+                            <input type="text" name="last_name" id="id_last_name" class="form-control bg-light" placeholder="Dupont" required>
+                        </div>
+                        
+                        <!-- Email -->
+                        <div class="col-12">
+                            <label for="id_email" class="form-label fw-semibold text-muted small">Adresse Email *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-envelope"></i></span>
+                                <input type="email" name="email" id="id_email" class="form-control bg-light border-start-0" placeholder="jean.dupont@email.com" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Mot de passe -->
+                        <div class="col-md-6">
+                            <label for="id_password1" class="form-label fw-semibold text-muted small">Mot de passe *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-key"></i></span>
+                                <input type="password" name="password1" id="id_password1" class="form-control bg-light border-start-0" placeholder="••••••••" required>
+                            </div>
+                            <div class="form-text text-muted small mt-1" style="font-size: 0.75rem;">
+                                Au moins 8 caractères.
+                            </div>
+                        </div>
+                        
+                        <!-- Confirmer le mot de passe -->
+                        <div class="col-md-6">
+                            <label for="id_password2" class="form-label fw-semibold text-muted small">Confirmer *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-key"></i></span>
+                                <input type="password" name="password2" id="id_password2" class="form-control bg-light border-start-0" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bouton Inscription -->
+                    <button type="submit" class="btn btn-gradient btn-lg w-100 py-3 rounded-pill shadow-md font-outfit mt-4">
+                        <i class="fas fa-user-check me-2"></i>Créer mon Compte
+                    </button>
+                </form>
+                
+                <hr class="my-4 opacity-10">
+                
+                <!-- Lien Connexion -->
+                <div class="text-center">
+                    <p class="mb-0 text-muted small">Vous possédez déjà un compte ? 
+                        <a href="{% url 'login' %}" class="fw-semibold text-primary text-decoration-none">Se connecter</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Validation de commande - StyleShop{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column mb-4">
+    <h1 class="font-outfit fw-bold text-dark mb-1"><i class="fas fa-credit-card text-primary me-2"></i>Validation de commande</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'cart' %}" class="text-decoration-none">Panier</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Validation</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row g-4">
+    <!-- COLONNE FORMULAIRE DE LIVRAISON -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                <h5 class="mb-0 font-outfit fw-bold"><i class="fas fa-shipping-fast me-2"></i>Informations de Livraison</h5>
+            </div>
+            <div class="card-body p-4 font-inter">
+                <form method="POST" id="checkout-form" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- Nom Complet -->
+                        <div class="col-12">
+                            <label for="id_full_name" class="form-label fw-semibold text-muted small">Nom Complet *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-user"></i></span>
+                                <input type="text" name="full_name" id="id_full_name" class="form-control bg-light border-start-0" placeholder="Ex: Jean Dupont" value="{{ form.initial.full_name|default:'' }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Email et Téléphone -->
+                        <div class="col-md-6">
+                            <label for="id_email" class="form-label fw-semibold text-muted small">Adresse Email *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-envelope"></i></span>
+                                <input type="email" name="email" id="id_email" class="form-control bg-light border-start-0" placeholder="Ex: jean.dupont@email.com" value="{{ form.initial.email|default:'' }}" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_phone" class="form-label fw-semibold text-muted small">Téléphone *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-phone"></i></span>
+                                <input type="tel" name="phone" id="id_phone" class="form-control bg-light border-start-0" placeholder="Ex: 0612345678" value="{{ form.initial.phone|default:'' }}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Adresse -->
+                        <div class="col-12">
+                            <label for="id_address" class="form-label fw-semibold text-muted small">Adresse de Livraison *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted border-end-0"><i class="fas fa-map-marker-alt align-self-start mt-2"></i></span>
+                                <textarea name="address" id="id_address" rows="3" class="form-control bg-light border-start-0" placeholder="Numéro, rue, bâtiment..." required>{{ form.initial.address|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        
+                        <!-- Ville et Code Postal -->
+                        <div class="col-md-6">
+                            <label for="id_city" class="form-label fw-semibold text-muted small">Ville *</label>
+                            <input type="text" name="city" id="id_city" class="form-control bg-light" placeholder="Ex: Paris" value="{{ form.initial.city|default:'' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_postal_code" class="form-label fw-semibold text-muted small">Code Postal *</label>
+                            <input type="text" name="postal_code" id="id_postal_code" class="form-control bg-light" placeholder="Ex: 75001" value="{{ form.initial.postal_code|default:'' }}" required>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4 opacity-10">
+                    
+                    <!-- Choix du Paiement (Aperçu Premium Visuel) -->
+                    <div class="mb-4">
+                        <h6 class="font-outfit fw-bold text-dark mb-3"><i class="fas fa-wallet me-2"></i>Moyen de paiement</h6>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="payment-card-option p-3 border rounded-3 text-center cursor-pointer active">
+                                    <input type="radio" name="payment_method" id="pay_card" checked class="d-none">
+                                    <label for="pay_card" class="w-100 cursor-pointer d-flex flex-column align-items-center mb-0">
+                                        <i class="fas fa-credit-card text-primary fa-2x mb-2"></i>
+                                        <span class="fw-semibold text-dark">Carte bancaire</span>
+                                        <span class="text-muted small">Visa, Mastercard</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="payment-card-option p-3 border rounded-3 text-center cursor-pointer">
+                                    <input type="radio" name="payment_method" id="pay_paypal" class="d-none">
+                                    <label for="pay_paypal" class="w-100 cursor-pointer d-flex flex-column align-items-center mb-0">
+                                        <i class="fab fa-paypal text-info fa-2x mb-2"></i>
+                                        <span class="fw-semibold text-dark">PayPal</span>
+                                        <span class="text-muted small">Connexion PayPal rapide</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-gradient btn-lg w-100 py-3 rounded-pill shadow-md font-outfit mt-2">
+                        <i class="fas fa-check-circle me-2"></i>Confirmer et Régler
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- COLONNE RÉCAPITULATIF DE COMMANDE -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top" style="top: 100px;">
+            <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                <h5 class="mb-0 font-outfit fw-bold"><i class="fas fa-shopping-basket me-2"></i>Commande</h5>
+            </div>
+            <div class="card-body p-4 font-inter">
+                <div class="order-summary-items max-h-300 overflow-auto pe-1 mb-4">
+                    {% for item in cart.items.all %}
+                        <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+                            <div class="d-flex align-items-center">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded me-3 bg-secondary d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                                        <i class="fas fa-image text-white"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0 small fw-bold text-dark text-truncate" style="max-width: 180px;">{{ item.product.name }}</h6>
+                                    <span class="text-muted small">Qté : {{ item.quantity }}</span>
+                                </div>
+                            </div>
+                            <span class="fw-semibold text-dark">{{ item.get_total_price }} €</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="d-flex justify-content-between mb-2 text-muted small">
+                    <span>Sous-total</span>
+                    <span>{{ cart.get_total_price }} €</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-muted small">
+                    <span>Livraison</span>
+                    <span class="text-success fw-semibold">Gratuite</span>
+                </div>
+                <hr class="my-3 opacity-10">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="font-outfit fw-semibold text-dark fs-5">Total TTC</span>
+                    <span class="fs-4 fw-extrabold text-gradient">{{ cart.get_total_price }} €</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% if cart.items.all %}
+    <div class="d-flex flex-column h-100">
+        <div class="flex-grow-1 overflow-auto pe-2" style="max-height: calc(100vh - 250px);">
+            {% for item in cart.items.all %}
+                <div class="cart-item-row d-flex align-items-center justify-content-between py-3 border-bottom position-relative" data-item-id="{{ item.id }}">
+                    <div class="d-flex align-items-center">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                        {% else %}
+                            <div class="rounded me-3 bg-secondary d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="fas fa-image text-white"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-0 text-truncate fw-semibold" style="max-width: 160px;">{{ item.product.name }}</h6>
+                            <span class="text-muted small d-block">{{ item.product.brand|default:"StyleShop" }}</span>
+                            <span class="price-text fw-bold text-gradient small">{{ item.product.price }} €</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex flex-column align-items-end justify-content-between">
+                        <button class="btn btn-sm btn-link text-danger p-0 mb-2 remove-offcanvas-item" data-url="{% url 'remove_from_cart' item.id %}" aria-label="Supprimer">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        
+                        <div class="input-group input-group-sm qty-selector" style="width: 90px;">
+                            <button class="btn btn-outline-secondary btn-qty-dec" type="button" data-item-id="{{ item.id }}">-</button>
+                            <input type="number" class="form-control text-center p-0 qty-input" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" data-item-id="{{ item.id }}" data-url="{% url 'update_cart' item.id %}" readonly>
+                            <button class="btn btn-outline-secondary btn-qty-inc" type="button" data-item-id="{{ item.id }}">+</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="border-top pt-4 mt-auto">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="text-muted fw-medium">Total :</span>
+                <span class="fs-4 fw-bold text-gradient cart-offcanvas-total">{{ cart.get_total_price }} €</span>
+            </div>
+            <div class="d-grid gap-2">
+                <a href="{% url 'checkout' %}" class="btn btn-gradient py-2.5 rounded-pill shadow-sm">
+                    <i class="fas fa-credit-card me-2"></i>Passer Commande
+                </a>
+                <a href="{% url 'cart' %}" class="btn btn-outline-secondary py-2.5 rounded-pill">
+                    <i class="fas fa-shopping-bag me-2"></i>Voir Panier Complet
+                </a>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="d-flex flex-column align-items-center justify-content-center h-100 py-5 text-center">
+        <div class="empty-cart-icon mb-4">
+            <i class="fas fa-shopping-bag fa-4x text-muted opacity-50"></i>
+        </div>
+        <h5 class="fw-semibold">Votre panier est vide</h5>
+        <p class="text-muted small px-4">Parcourez nos collections de vêtements et ajoutez vos coups de cœur.</p>
+        <a href="{% url 'products_list' %}" class="btn btn-gradient px-4 rounded-pill mt-2" data-bs-dismiss="offcanvas">
+            Découvrir la boutique
+        </a>
+    </div>
+{% endif %}
