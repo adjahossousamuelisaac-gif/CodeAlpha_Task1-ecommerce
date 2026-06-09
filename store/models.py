@@ -81,6 +81,18 @@ class Product(models.Model):
     
     # LIGNE : Image principale du produit
     image = models.ImageField(upload_to='products/', blank=True, null=True)
+    # Champs MY SHOP geres depuis l'admin : badges, selection accueil et variantes.
+    old_price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
+    badge = models.CharField(max_length=20, choices=[
+        ('', 'Aucun'),
+        ('NOUVEAU', 'Nouveau'),
+        ('EXCLUSIF', 'Exclusif'),
+        ('SOLDE', 'Solde'),
+    ], blank=True, default='')
+    color = models.CharField(max_length=40, blank=True, default='navy')
+    available_sizes = models.CharField(max_length=120, blank=True, default='XS,S,M,L,XL')
+    featured = models.BooleanField(default=False)
+    home_selection = models.BooleanField(default=False)
     # Pourquoi : upload_to indique le dossier dans media/ où sauvegarder
     # blank=True = peut être vide dans formulaire
     # null=True = peut être NULL en base

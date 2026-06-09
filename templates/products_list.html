@@ -1,228 +1,84 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Boutique - StyleShop Collection Mode{% endblock %}
+{% block title %}Tous les Produits - MY SHOP{% endblock %}
 
 {% block content %}
-<div class="row g-4">
-    <!-- FILTRES ET RECHERCHE (BARRE LATÉRALE) -->
-    <div class="col-lg-3 mb-2">
-        <form method="GET" action="{% url 'products_list' %}" id="filter-form">
-            <div class="card filter-sidebar-card border-0 shadow-sm rounded-4 overflow-hidden sticky-lg-top" style="top: 90px; z-index: 10;">
-                <div class="card-header bg-gradient-dark text-white border-0 py-3">
-                    <h5 class="mb-0 font-outfit fw-bold d-flex align-items-center">
-                        <i class="fas fa-sliders-h me-2"></i>Filtres de recherche
-                    </h5>
-                </div>
-                <div class="card-body p-4">
-                    <!-- Recherche textuelle -->
-                    <div class="mb-4">
-                        <label for="product-search" class="form-label font-outfit fw-semibold mb-2">Rechercher</label>
-                        <div class="input-group search-input-group rounded-pill overflow-hidden border">
-                            <span class="input-group-text bg-white border-0 text-muted ps-3">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <input type="text" id="product-search" name="q" class="form-control border-0 font-inter py-2"
-                                   placeholder="Nom, marque..." aria-label="Recherche"
-                                   value="{{ search_query }}">
-                        </div>
-                    </div>
+<section class="catalog-hero">
+    <div class="breadcrumb-line"><a href="{% url 'home' %}">Accueil</a><span>›</span><strong>Tous les produits</strong></div>
+    <h1>Tous les <span>Produits</span></h1>
+    <p>{{ total_articles }} articles disponibles</p>
+</section>
 
-                    <hr class="my-3 opacity-10">
-
-                    <!-- Univers (Catégories) -->
-                    <div class="mb-4">
-                        <h6 class="font-outfit fw-semibold mb-3">
-                            <i class="fas fa-layer-group me-2 text-primary opacity-75"></i>Univers
-                        </h6>
-                        <ul class="list-unstyled mb-0 filter-category-list">
-                            <li class="mb-2">
-                                <a href="{% url 'products_list' %}{% if current_gender %}?gender={{ current_gender }}{% endif %}"
-                                   class="category-filter-item d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none {% if not request.GET.category %}active{% endif %}">
-                                    <span><i class="fas fa-th-large me-2"></i>Tous les articles</span>
-                                </a>
-                            </li>
-                            {% for category in categories %}
-                            <li class="mb-2">
-                                <a href="?category={{ category.slug }}{% if current_gender %}&gender={{ current_gender }}{% endif %}"
-                                   class="category-filter-item d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none {% if request.GET.category == category.slug %}active{% endif %}">
-                                    <span>
-                                        {% if "chaussure" in category.name|lower %}
-                                            <i class="fas fa-shoe-prints me-2 opacity-75"></i>
-                                        {% elif "accessoire" in category.name|lower %}
-                                            <i class="fas fa-gem me-2 opacity-75"></i>
-                                        {% elif "parfum" in category.name|lower %}
-                                            <i class="fas fa-spray-can-sparkles me-2 opacity-75"></i>
-                                        {% else %}
-                                            <i class="fas fa-tshirt me-2 opacity-75"></i>
-                                        {% endif %}
-                                        {{ category.name }}
-                                    </span>
-                                </a>
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-
-                    <hr class="my-3 opacity-10">
-
-                    <!-- Genre -->
-                    <div class="mb-4">
-                        <h6 class="font-outfit fw-semibold mb-3">
-                            <i class="fas fa-users me-2 text-primary opacity-75"></i>Public visé
-                        </h6>
-                        <div class="gender-pill-filters d-flex flex-wrap gap-2">
-                            <a href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if search_query %}q={{ search_query }}&{% endif %}"
-                               class="gender-pill-link {% if not current_gender %}active{% endif %}">
-                                <span class="gender-pill-text">Tous</span>
-                            </a>
-                            <a href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}gender=M{% if search_query %}&q={{ search_query }}{% endif %}"
-                               class="gender-pill-link {% if current_gender == 'M' %}active{% endif %}">
-                                <span class="gender-pill-text"><i class="fas fa-mars me-1"></i>Homme</span>
-                            </a>
-                            <a href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}gender=F{% if search_query %}&q={{ search_query }}{% endif %}"
-                               class="gender-pill-link {% if current_gender == 'F' %}active{% endif %}">
-                                <span class="gender-pill-text"><i class="fas fa-venus me-1"></i>Femme</span>
-                            </a>
-                            <a href="?{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}gender=E{% if search_query %}&q={{ search_query }}{% endif %}"
-                               class="gender-pill-link {% if current_gender == 'E' %}active{% endif %}">
-                                <span class="gender-pill-text"><i class="fas fa-child me-1"></i>Enfant</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <hr class="my-3 opacity-10">
-
-                    <!-- Réinitialiser -->
-                    <a href="{% url 'products_list' %}" class="btn btn-sm btn-outline-secondary w-100 rounded-pill font-outfit">
-                        <i class="fas fa-rotate-left me-2"></i>Réinitialiser les filtres
-                    </a>
-                </div>
-            </div>
-        </form>
-    </div>
-
-    <!-- GRILLE DE PRODUITS -->
-    <div class="col-lg-9">
-        <div class="d-flex flex-sm-row flex-column justify-content-between align-items-sm-center align-items-start mb-4 gap-3">
-            <div>
-                <h2 class="font-outfit fw-bold text-dark mb-1">Nos Articles</h2>
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0">
-                        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">
-                            Boutique{% if request.GET.category %} › {{ request.GET.category }}{% endif %}{% if current_gender %} › {% if current_gender == 'M' %}Homme{% elif current_gender == 'F' %}Femme{% else %}Enfant{% endif %}{% endif %}
-                        </li>
-                    </ol>
-                </nav>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                {% if current_gender or request.GET.category or search_query %}
-                <span class="badge rounded-pill bg-primary-soft font-inter py-2 px-3">
-                    <i class="fas fa-filter me-1"></i>Filtres actifs
-                </span>
-                {% endif %}
-                <span class="text-muted small font-inter" id="products-count-badge">
-                    {{ products|length }} article(s)
-                </span>
-            </div>
-        </div>
-
-        <div class="row g-4" id="products-grid">
-            {% for product in products %}
-            <div class="col-md-4 col-6 product-item" data-gender="{{ product.gender }}" data-name="{{ product.name|lower }}" data-brand="{{ product.brand|lower|default:'' }}">
-                <div class="card product-card-premium h-100 border-0 shadow-sm overflow-hidden d-flex flex-column justify-content-between">
-                    <div class="position-relative overflow-hidden product-image-container">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" class="card-img-top product-img-zoom" alt="{{ product.name }}">
-                        {% else %}
-                            <div class="product-placeholder-gradient card-img-top d-flex align-items-center justify-content-center">
-                                {% if "chaussure" in product.category.name|lower %}
-                                    <i class="fas fa-shoe-prints fa-4x text-white opacity-75"></i>
-                                {% elif "accessoire" in product.category.name|lower %}
-                                    <i class="fas fa-gem fa-4x text-white opacity-75"></i>
-                                {% elif "parfum" in product.category.name|lower %}
-                                    <i class="fas fa-spray-can-sparkles fa-4x text-white opacity-75"></i>
-                                {% else %}
-                                    <i class="fas fa-tshirt fa-4x text-white opacity-75"></i>
-                                {% endif %}
-                            </div>
-                        {% endif %}
-                        
-                        <!-- Badges superposés -->
-                        <div class="position-absolute top-0 start-0 m-3 d-flex gap-2 flex-wrap">
-                            <span class="badge bg-dark-glass font-outfit">{{ product.category.name }}</span>
-                            <span class="badge gender-badge-{{ product.gender|lower }} font-inter">
-                                {% if product.gender == 'M' %}<i class="fas fa-mars me-1"></i>Homme
-                                {% elif product.gender == 'F' %}<i class="fas fa-venus me-1"></i>Femme
-                                {% else %}<i class="fas fa-child me-1"></i>Enfant
-                                {% endif %}
-                            </span>
-                        </div>
-
-                        <!-- Stock badge -->
-                        {% if product.stock <= 3 and product.stock > 0 %}
-                        <span class="badge bg-warning text-dark position-absolute bottom-0 end-0 m-2 font-inter">
-                            <i class="fas fa-fire me-1"></i>Plus que {{ product.stock }}
-                        </span>
-                        {% endif %}
-
-                        <!-- Actions rapides sur survol -->
-                        {% if product.stock > 0 %}
-                            <div class="quick-actions-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center opacity-0 transition-all" style="top:0; left:0;">
-                                <button class="btn btn-light btn-circle shadow-sm mx-1 quick-add-btn" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}" title="Ajouter rapidement au panier">
-                                    <i class="fas fa-shopping-cart text-primary"></i>
-                                </button>
-                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-light btn-circle shadow-sm mx-1" title="Voir les détails">
-                                    <i class="fas fa-eye text-dark"></i>
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <div class="card-body p-3 d-flex flex-column justify-content-between flex-grow-1">
-                        <div>
-                            <span class="text-uppercase text-muted-brand font-inter tracking-wider mb-1 d-block" style="font-size: 0.72rem; letter-spacing: 1.5px;">
-                                {{ product.brand|default:"StyleShop" }}
-                            </span>
-                            <h5 class="card-title font-outfit fw-semibold mb-2 text-truncate" title="{{ product.name }}">
-                                <a href="{% url 'product_detail' product.slug %}" class="text-dark text-decoration-none product-title-link">
-                                    {{ product.name }}
-                                </a>
-                            </h5>
-                        </div>
-
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                <span class="price-text fw-bold text-gradient fs-5">{{ product.price }} €</span>
-                                {% if product.stock > 0 %}
-                                    <button class="btn btn-gradient btn-sm rounded-pill px-3 font-outfit quick-add-btn d-md-inline-block d-none" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}">
-                                        <i class="fas fa-plus me-1"></i>Ajouter
-                                    </button>
-                                    <button class="btn btn-gradient btn-circle btn-sm quick-add-btn d-md-none" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}" aria-label="Ajouter au panier">
-                                        <i class="fas fa-plus"></i>
-                                    </button>
-                                {% else %}
-                                    <span class="badge bg-secondary rounded-pill font-inter">Rupture</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <div class="col-12 text-center py-5 empty-state">
-                <div class="empty-state-icon mb-4">
-                    <i class="fas fa-box-open fa-4x text-muted"></i>
-                </div>
-                <h4 class="font-outfit fw-semibold text-muted mb-2">Aucun article trouvé</h4>
-                <p class="text-muted small mb-4">Essayez de modifier vos filtres ou de revenir plus tard.</p>
-                <a href="{% url 'products_list' %}" class="btn btn-gradient rounded-pill px-4">
-                    <i class="fas fa-rotate-left me-2"></i>Voir tous les articles
-                </a>
-            </div>
+<section class="catalog-layout">
+    <aside class="filters-panel">
+        <div class="filter-block">
+            <h3>Catégories <span>-</span></h3>
+            {% for category in categories %}
+            <label class="check-row">
+                <input type="checkbox" {% if forloop.first %}checked{% endif %}>
+                <span>{{ category.name }}</span>
+                <em>{{ category.count }}</em>
+            </label>
             {% endfor %}
         </div>
+        <div class="filter-block">
+            <h3>Prix <span>-</span></h3>
+            <div class="price-scale"><span>0€</span><span>500€+</span></div>
+            <div class="range-line"><i></i><b></b></div>
+            <div class="price-inputs"><input value="75€"><input value="375€"></div>
+        </div>
+        <div class="filter-block">
+            <h3>Couleurs <span>-</span></h3>
+            <div class="swatches">
+                <button class="navy active"></button><button class="gold"></button><button class="white"></button><button class="beige"></button><button class="brown"></button><button class="green"></button><button class="red"></button><button class="gray"></button>
+            </div>
+        </div>
+        <div class="filter-block">
+            <h3>Tailles <span>-</span></h3>
+            <div class="size-grid">
+                {% for size in sizes %}<button class="{% if size == 'S' or size == 'M' or size == '40' %}active{% endif %}">{{ size }}</button>{% endfor %}
+            </div>
+        </div>
+        <div class="filter-block">
+            <h3>Marques <span>-</span></h3>
+            {% for brand in brands %}
+            <label class="check-row">
+                <input type="checkbox" {% if brand.name == 'Atelier Luxe' %}checked{% endif %}>
+                <span>{{ brand.name }}</span>
+                <em>{{ brand.count }}</em>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="filter-block">
+            <h3>Promotions</h3>
+            <label class="check-row"><input type="checkbox"><span>En solde</span><em>203</em></label>
+            <label class="check-row"><input type="checkbox"><span>Nouveautés</span><em>87</em></label>
+        </div>
+    </aside>
+
+    <div class="catalog-main">
+        <div class="toolbar">
+            <div class="active-filters">
+                <span>Vêtements ×</span>
+                <span>S - M - 40 ×</span>
+                <span>Atelier Luxe ×</span>
+                <a href="{% url 'products_list' %}">Tout effacer</a>
+            </div>
+            <div class="sort-actions">
+                <select><option>Trier : Popularité</option></select>
+                <button class="active"><i class="fas fa-th-large"></i></button>
+                <button><i class="fas fa-bars"></i></button>
+            </div>
+        </div>
+        <div class="product-grid">
+            {% for product in products %}
+                {% include 'partials/product_card.html' %}
+            {% endfor %}
+        </div>
+        <nav class="pagination-row" aria-label="Pagination">
+            <a href="#">‹</a><a class="active" href="#">1</a><a href="#">2</a><a href="#">3</a><span>...</span><a href="#">12</a><a href="#">›</a>
+        </nav>
     </div>
-</div>
+</section>
 {% endblock %}

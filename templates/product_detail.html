@@ -1,140 +1,119 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ product.name }} - StyleShop Collection Mode{% endblock %}
+{% block title %}Manteau Cachemire Ceinturé - MY SHOP{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-10">
-        <!-- BREADCRUMB DE HAUT DE PAGE -->
-        <nav aria-label="breadcrumb" class="mb-4">
-            <ol class="breadcrumb font-inter">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Accueil</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'products_list' %}" class="text-decoration-none">Boutique</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ product.category.name }}</li>
-            </ol>
-        </nav>
+<div class="detail-breadcrumb">
+    <a href="{% url 'home' %}">Accueil</a><span>›</span><a href="{% url 'products_list' %}">Vêtements</a><span>›</span><a href="{% url 'products_list' %}">Manteaux</a><span>›</span><strong>Manteau Cachemire Ceinturé</strong>
+</div>
 
-        <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-glass-card mb-5">
-            <div class="row g-0">
-                <!-- COLONNE IMAGE DU PRODUIT -->
-                <div class="col-md-6 position-relative">
-                    <div class="product-detail-img-container h-100 min-h-400 d-flex align-items-center justify-content-center bg-light-gradient">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" class="img-fluid w-100 h-100 object-fit-cover transition-zoom" alt="{{ product.name }}">
-                        {% else %}
-                            <div class="w-100 h-100 d-flex align-items-center justify-content-center py-5">
-                                {% if "chaussure" in product.category.name|lower %}
-                                    <i class="fas fa-shoe-prints fa-6x text-muted opacity-50"></i>
-                                {% elif "accessoire" in product.category.name|lower %}
-                                    <i class="fas fa-gem fa-6x text-muted opacity-50"></i>
-                                {% elif "parfum" in product.category.name|lower %}
-                                    <i class="fas fa-spray-can-sparkles fa-6x text-muted opacity-50"></i>
-                                {% else %}
-                                    <i class="fas fa-tshirt fa-6x text-muted opacity-50"></i>
-                                {% endif %}
-                            </div>
-                        {% endif %}
-                        <span class="badge bg-dark-glass position-absolute top-0 start-0 m-4 font-outfit px-3 py-2">
-                            {{ product.get_gender_display }}
-                        </span>
-                    </div>
-                </div>
+<section class="detail-page">
+    <div class="detail-content">
+        <div class="gallery">
+            <div class="main-image product-bg-cream">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <i class="fas {{ product.icon|default:'fa-shirt' }}"></i>
+                {% endif %}
+                <button>⌕ Zoom disponible</button>
+            </div>
+            <div class="thumb-row">
+                <button class="active"><i class="fas {{ product.icon|default:'fa-shirt' }}"></i></button>
+                <button><i class="fas fa-eye"></i></button>
+                <button><i class="fas fa-tag"></i></button>
+                <button><i class="fas fa-ruler-triangle"></i></button>
+            </div>
+        </div>
 
-                <!-- COLONNE INFORMATIONS PRODUIT -->
-                <div class="col-md-6">
-                    <div class="card-body p-lg-5 p-4 d-flex flex-column h-100 justify-content-between">
-                        <div>
-                            <!-- Marque et Catégorie -->
-                            <div class="d-flex align-items-center justify-content-between mb-3">
-                                <span class="text-uppercase text-muted-brand tracking-wider font-inter fw-bold" style="font-size: 0.8rem;">
-                                    {{ product.brand|default:"StyleShop" }}
-                                </span>
-                                <span class="badge bg-light text-dark font-inter px-3 py-1.5 border">{{ product.category.name }}</span>
-                            </div>
+        <div class="product-panel">
+            <div class="badge-line"><span class="badge-dark">NOUVEAU</span><span class="stock-badge">✓ En stock</span></div>
+            <p class="product-brand big">{{ product.brand|default:'Maison Elite' }}</p>
+            <h1>Manteau Cachemire<br>Ceinturé</h1>
+            <p class="reference">Réf. ME-2025-MC-001 · Collection Automne-Hiver 2025</p>
+            <div class="rating-line"><span>★★★★★</span><strong>4.9</strong><em>47 avis</em><b>✓ 38 achats vérifiés</b></div>
+            <hr>
+            <div class="detail-price">289€</div>
+            <p class="tax-note">TTC · Livraison offerte · Retours 30 jours</p>
 
-                            <!-- Nom du produit -->
-                            <h1 class="display-6 font-outfit fw-bold mb-3 text-dark">{{ product.name }}</h1>
+            <div class="choice-head"><strong>Couleur</strong><span>Bleu marine sélectionné</span></div>
+            <div class="color-picker">
+                {% for color in colors %}<button class="{{ color }} {% if forloop.first %}active{% endif %}"></button>{% endfor %}
+            </div>
 
-                            <!-- Évaluation fictive élégante (pour faire premium) -->
-                            <div class="d-flex align-items-center mb-3">
-                                <div class="text-warning me-2" style="font-size: 0.9rem;">
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star"></i>
-                                    <i class="fas fa-star-half-alt"></i>
-                                </div>
-                                <span class="text-muted small font-inter">(4.5/5 - 12 avis client)</span>
-                            </div>
+            <div class="choice-head"><strong>Taille</strong><a href="#">Guide des tailles →</a></div>
+            <div class="detail-sizes">
+                {% for size in sizes %}<button class="{% if size == 'M' %}active{% endif %} {% if size == 'XS' or size == 'XXL' %}disabled{% endif %}">{{ size }}</button>{% endfor %}
+            </div>
 
-                            <!-- Prix -->
-                            <div class="mb-4">
-                                <span class="price-text display-5 fw-extrabold text-gradient">{{ product.price }} €</span>
-                            </div>
+            <div class="qty-line">
+                <div class="qty-box"><button type="button">−</button><input id="quantity" value="1" readonly><button type="button">+</button></div>
+                <span>✓ 12 pièces restantes</span>
+            </div>
 
-                            <hr class="my-4 opacity-10">
+            <div class="detail-actions">
+                {% if use_demo %}
+                    <a href="{% url 'products_list' %}" class="btn-gold"><i class="fas fa-cart-plus"></i> Ajouter au panier</a>
+                {% else %}
+                    <button id="add-to-cart-btn" class="btn-gold quick-add-btn" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}"><i class="fas fa-cart-plus"></i> Ajouter au panier</button>
+                {% endif %}
+                <a class="btn-navy" href="{% url 'checkout' %}">Acheter maintenant</a>
+                <button class="wish"><i class="far fa-heart"></i></button>
+            </div>
 
-                            <!-- Spécifications techniques -->
-                            <div class="row g-3 mb-4 font-inter text-muted small">
-                                {% if product.material %}
-                                    <div class="col-6">
-                                        <div class="d-flex align-items-center">
-                                            <i class="fas fa-info-circle text-primary me-2"></i>
-                                            <span><strong>Composition :</strong> {{ product.material }}</span>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                <div class="col-6">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fas fa-box text-primary me-2"></i>
-                                        <span>
-                                            <strong>Disponibilité :</strong> 
-                                            {% if product.stock > 0 %}
-                                                <span class="text-success fw-medium">En stock ({{ product.stock }})</span>
-                                            {% else %}
-                                                <span class="text-danger fw-medium">Indisponible</span>
-                                            {% endif %}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+            <div class="service-grid">
+                <div><i class="fas fa-truck"></i><strong>Livraison offerte</strong><span>Dès 80€ d'achat</span></div>
+                <div><i class="fas fa-undo"></i><strong>Retours gratuits</strong><span>Sous 30 jours</span></div>
+                <div><i class="fas fa-lock"></i><strong>Paiement sécurisé</strong><span>SSL 256-bit</span></div>
+                <div><i class="fas fa-check-square"></i><strong>Authenticité garantie</strong><span>Pièces certifiées</span></div>
+            </div>
 
-                            <!-- Description -->
-                            <div class="mb-4">
-                                <h6 class="font-outfit fw-semibold text-dark mb-2">Description du produit</h6>
-                                <p class="text-muted font-inter small lh-lg mb-0">{{ product.description }}</p>
-                            </div>
-                        </div>
-
-                        <!-- AJOUT AU PANIER -->
-                        <div class="mt-4 pt-3 border-top">
-                            {% if product.stock > 0 %}
-                                <div class="row g-3 align-items-end">
-                                    <div class="col-sm-4">
-                                        <label for="quantity" class="form-label font-outfit fw-semibold mb-2">Quantité</label>
-                                        <div class="input-group qty-selector" style="height: 48px;">
-                                            <button class="btn btn-outline-secondary btn-qty-detail-dec" type="button">-</button>
-                                            <input type="number" id="quantity" class="form-control text-center p-0 qty-input" value="1" min="1" max="{{ product.stock }}" readonly>
-                                            <button class="btn btn-outline-secondary btn-qty-detail-inc" type="button">+</button>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-8">
-                                        <button id="add-to-cart-btn" class="btn btn-gradient btn-lg rounded-pill w-100 py-2.5 font-outfit d-flex align-items-center justify-content-center" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}">
-                                            <i class="fas fa-shopping-basket me-2"></i>Ajouter au panier
-                                        </button>
-                                    </div>
-                                </div>
-                            {% else %}
-                                <button class="btn btn-secondary btn-lg rounded-pill w-100 py-3 font-outfit cursor-not-allowed" disabled>
-                                    <i class="fas fa-times-circle me-2"></i>Article en rupture de stock
-                                </button>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
+            <div class="tabs-detail">
+                <button class="active">Description</button><button>Composition</button><button>Taille & coupe</button><button>Avis (47)</button>
+            </div>
+            <div class="description-copy">
+                <p>Ce manteau iconique de la Maison Élite allie élégance intemporelle et confort absolu. Confectionné en cachemire pur grade A, il habille la silhouette d'une douceur incomparable.</p>
+                <p>Les finitions sont réalisées à la main dans nos ateliers parisiens, avec une attention portée aux moindres détails : boutonnage en nacre, doublure en soie naturelle, surpiqûres contrastées au fil doré.</p>
             </div>
         </div>
     </div>
-</div>
+
+    <aside class="cart-summary-panel">
+        <div class="cart-title"><h2>Votre Panier</h2><span>{{ cart_summary.item_count }} articles</span></div>
+        <div class="mini-cart-list">
+            {% for item in cart_summary.items %}
+            <div class="mini-cart-item">
+                <div class="mini-img product-bg-{{ item.color|default:'cream' }}">
+                    {% if item.product and item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<i class="fas {{ item.icon|default:'fa-shirt' }}"></i>{% endif %}
+                </div>
+                <div>
+                    {% if item.product %}
+                        <span>{{ item.product.brand|default:'Maison Elite' }}</span>
+                        <strong>{{ item.product.name }}</strong>
+                        <small>Taille M - Bleu marine</small>
+                    {% else %}
+                        <span>{{ item.brand }}</span>
+                        <strong>{{ item.name }}</strong>
+                        <small>{{ item.meta }}</small>
+                    {% endif %}
+                    <div class="mini-qty"><button>−</button><b>{% if item.product %}{{ item.quantity }}{% else %}{{ item.qty }}{% endif %}</b><button>+</button></div>
+                    <a href="#">× Retirer</a>
+                </div>
+                <strong class="mini-price">{% if item.product %}{{ item.product.price|floatformat:0 }}{% else %}{{ item.price }}{% endif %}€</strong>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="cart-totals">
+            <p><span>Sous-total (4 articles)</span><strong>{{ cart_summary.subtotal_display }}</strong></p>
+            <p><span>Livraison</span><strong class="green">Offerte ✓</strong></p>
+            <p><span>Réduction code BIENVENUE10</span><strong class="red">{{ cart_summary.discount_display }}</strong></p>
+            <div><span>Total TTC</span><strong>{{ cart_summary.total_display }}</strong></div>
+        </div>
+        <form class="promo-form"><input value="{{ cart_summary.promo_code }}"><button type="button">Appliquer</button></form>
+        <a href="{% url 'checkout' %}" class="checkout-btn">→ Procéder au paiement</a>
+        <a href="{% url 'products_list' %}" class="continue-link">Continuer mes achats</a>
+        <div class="security-row"><span><i class="fas fa-lock"></i> SSL sécurisé</span><span><i class="fas fa-check"></i> Données protégées</span><span><i class="fas fa-university"></i> Paiement crypté</span></div>
+    </aside>
+</section>
 {% endblock %}

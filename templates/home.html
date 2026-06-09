@@ -1,177 +1,77 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}StyleShop - Collection Mode & Vêtements Premium{% endblock %}
+{% block title %}MY SHOP - L'Élégance à Portée de Main{% endblock %}
 
 {% block content %}
-<div class="row">
-    <!-- BANNIÈRE HERO MODERNISÉE -->
-    <div class="col-12 mb-5">
-        <div class="hero-premium position-relative overflow-hidden py-5 px-4 rounded-5 shadow-lg d-flex align-items-center">
-            <div class="hero-shapes">
-                <div class="shape-1"></div>
-                <div class="shape-2"></div>
-                <div class="shape-3"></div>
-            </div>
-            <div class="row w-100 align-items-center position-relative g-4">
-                <div class="col-lg-7 text-lg-start text-center">
-                    <span class="badge bg-blur text-white px-3 py-2 rounded-pill mb-3 font-outfit text-uppercase tracking-wider">Nouvelle Collection 2026</span>
-                    <h1 class="display-3 text-white fw-extrabold font-outfit mb-3 lh-sm">
-                        Sublimez Votre <span class="text-gradient-coral">Style</span> Quotidien
-                    </h1>
-                    <p class="lead text-white-50 font-inter mb-4 max-w-lg mx-lg-0 mx-auto">
-                        Explorez des créations uniques alliant élégance contemporaine, matières nobles et finitions irréprochables pour toute la famille.
-                    </p>
-                    <div class="d-flex flex-sm-row flex-column gap-3 justify-content-lg-start justify-content-center">
-                        <a href="{% url 'products_list' %}" class="btn btn-gradient btn-lg rounded-pill px-4 py-3 shadow-md font-outfit">
-                            <i class="fas fa-shopping-bag me-2"></i>Découvrir la collection
-                        </a>
-                        <a href="#categories" class="btn btn-outline-light btn-lg rounded-pill px-4 py-3 font-outfit">
-                            Nos catégories
-                        </a>
-                    </div>
-                </div>
-                <div class="col-lg-5 d-lg-block d-none">
-                    <div class="hero-image-wrapper">
-                        <!-- Silhouette design en CSS / SVG abstrait pour ne pas utiliser d'images cassées -->
-                        <div class="abstract-fashion-svg shadow-lg">
-                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                                <path fill="#FF5E84" d="M40.7,-70.5C53.7,-64.7,65.8,-54.6,73.1,-41.6C80.4,-28.6,83,-12.7,82.4,3.1C81.8,18.9,78.1,34.7,70,47.4C61.9,60.1,49.5,69.7,35.3,75.1C21.1,80.5,5.1,81.6,-10.8,79.1C-26.7,76.5,-42.6,70.2,-55.8,59.9C-69,49.5,-79.6,35.1,-84.6,18.7C-89.6,2.3,-89.1,-16.1,-81.9,-31.2C-74.8,-46.3,-61,-58.1,-46.3,-63.3C-31.5,-68.5,-15.8,-67.2,-0.2,-66.8C15.3,-66.4,30.7,-67,40.7,-70.5Z" transform="translate(100 100)" />
-                                <text x="50" y="115" font-family="'Outfit', sans-serif" font-size="36" fill="#fff" font-weight="bold">STYLE</text>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<section class="home-hero">
+    <div class="hero-inner">
+        <p class="eyebrow">✦ Nouvelle collection 2025</p>
+        <h1>L'Élégance<br>à Portée<br>de <span>Main</span></h1>
+        <p class="hero-copy">Des pieces soigneusement selectionnees pour sublimer votre style au quotidien. Mode, chaussures et accessoires haut de gamme.</p>
+        <div class="hero-actions">
+            <a href="{% url 'products_list' %}" class="btn-gold">Découvrir la collection</a>
+            <a href="{% url 'products_list' %}" class="btn-outline-dark">Lookbook</a>
+        </div>
+        <div class="hero-stats">
+            <strong>2 400</strong><small>References</small>
+            <strong>180+</strong><small>Marques</small>
+            <strong>98%</strong><small>Satisfaction</small>
         </div>
     </div>
+</section>
 
-    <!-- CATÉGORIES EN VEDETTE -->
-    <div class="col-12 mb-5" id="categories">
-        <div class="d-flex flex-column align-items-center mb-4">
-            <h2 class="font-outfit fw-bold text-center text-gradient-dark">Nos Univers</h2>
-            <div class="title-underline"></div>
-        </div>
-        <div class="row g-4 justify-content-center">
-            {% for category in categories %}
-            <div class="col-lg-3 col-md-4 col-6">
-                <a href="{% url 'products_list' %}?category={{ category.slug }}" class="text-decoration-none">
-                    <div class="card category-card-premium text-center h-100 shadow-sm border-0">
-                        <div class="card-body d-flex flex-column align-items-center p-4">
-                            <div class="category-icon-wrapper mb-3">
-                                {% if "chaussure" in category.name|lower %}
-                                    <i class="fas fa-shoe-prints fa-2x"></i>
-                                {% elif "accessoire" in category.name|lower %}
-                                    <i class="fas fa-gem fa-2x"></i>
-                                {% elif "parfum" in category.name|lower %}
-                                    <i class="fas fa-spray-can-sparkles fa-2x"></i>
-                                {% elif "vêtement" in category.name|lower or "mode" in category.name|lower %}
-                                    <i class="fas fa-tshirt fa-2x"></i>
-                                {% elif "homme" in category.name|lower %}
-                                    <i class="fas fa-mars fa-2x"></i>
-                                {% elif "femme" in category.name|lower %}
-                                    <i class="fas fa-venus fa-2x"></i>
-                                {% elif "enfant" in category.name|lower %}
-                                    <i class="fas fa-child fa-2x"></i>
-                                {% else %}
-                                    <i class="fas fa-tag fa-2x"></i>
-                                {% endif %}
-                            </div>
-                            <h5 class="card-title font-outfit fw-semibold mb-2 text-dark">{{ category.name }}</h5>
-                            <span class="text-muted small">Voir les articles <i class="fas fa-arrow-right ms-1 transition-arrow"></i></span>
-                        </div>
-                    </div>
-                </a>
-            </div>
-            {% empty %}
-            <div class="col-12 text-center py-4">
-                <p class="text-muted">Aucune catégorie disponible actuellement.</p>
-            </div>
-            {% endfor %}
-        </div>
+<section class="section-wrap">
+    <div class="section-heading">
+        <h2>Nos <span>Univers</span></h2>
+        <a href="{% url 'products_list' %}">Voir tout</a>
     </div>
+    <div class="universe-grid">
+        {% for category in categories %}
+        <a class="universe-card" href="{% url 'products_list' %}?category={{ category.slug }}">
+            <i class="fas {{ category.icon|default:'fa-shirt' }}"></i>
+            <strong>{{ category.name }}</strong>
+            <small>{{ category.count|default:0 }} articles</small>
+        </a>
+        {% endfor %}
+    </div>
+</section>
 
-    <!-- PRODUITS EN VEDETTE -->
-    <div class="col-12">
-        <div class="d-flex flex-column align-items-center mb-5">
-            <h2 class="font-outfit fw-bold text-center text-gradient-dark">Tendances du Moment</h2>
-            <div class="title-underline"></div>
-        </div>
-        <div class="row g-4">
-            {% for product in products %}
-            <div class="col-lg-3 col-md-4 col-6">
-                <div class="card product-card-premium h-100 border-0 shadow-sm overflow-hidden d-flex flex-column justify-content-between">
-                    <div class="position-relative overflow-hidden product-image-container">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" class="card-img-top product-img-zoom" alt="{{ product.name }}">
-                        {% else %}
-                            <div class="product-placeholder-gradient card-img-top d-flex align-items-center justify-content-center">
-                                {% if "chaussure" in product.category.name|lower %}
-                                    <i class="fas fa-shoe-prints fa-4x text-white opacity-75"></i>
-                                {% elif "accessoire" in product.category.name|lower %}
-                                    <i class="fas fa-gem fa-4x text-white opacity-75"></i>
-                                {% elif "parfum" in product.category.name|lower %}
-                                    <i class="fas fa-spray-can-sparkles fa-4x text-white opacity-75"></i>
-                                {% else %}
-                                    <i class="fas fa-tshirt fa-4x text-white opacity-75"></i>
-                                {% endif %}
-                            </div>
-                        {% endif %}
-                        <span class="badge bg-dark-glass position-absolute top-0 start-0 m-3 font-outfit">
-                            {{ product.category.name }}
-                        </span>
-                        
-                        <!-- Actions rapides sur l'image -->
-                        {% if product.stock > 0 %}
-                            <div class="quick-actions-overlay position-absolute w-100 h-100 d-flex align-items-center justify-content-center opacity-0 transition-all">
-                                <button class="btn btn-light btn-circle shadow-sm mx-1 quick-add-btn" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}" title="Ajouter rapidement au panier">
-                                    <i class="fas fa-shopping-cart text-primary"></i>
-                                </button>
-                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-light btn-circle shadow-sm mx-1" title="Voir les détails">
-                                    <i class="fas fa-eye text-dark"></i>
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="card-body p-3 d-flex flex-column justify-content-between flex-grow-1">
-                        <div>
-                            <span class="text-uppercase text-muted-brand font-inter tracking-wider mb-1 d-block" style="font-size: 0.75rem;">
-                                {{ product.brand|default:"StyleShop" }}
-                            </span>
-                            <h5 class="card-title font-outfit fw-semibold mb-2 text-truncate" title="{{ product.name }}">
-                                <a href="{% url 'product_detail' product.slug %}" class="text-dark text-decoration-none product-title-link">
-                                    {{ product.name }}
-                                </a>
-                            </h5>
-                        </div>
-                        
-                        <div class="mt-auto">
-                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                                <span class="price-text fw-bold text-gradient fs-5">{{ product.price }} €</span>
-                                {% if product.stock > 0 %}
-                                    <button class="btn btn-gradient btn-sm rounded-pill px-3 font-outfit quick-add-btn d-md-inline-block d-none" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}">
-                                        <i class="fas fa-plus me-1"></i>Ajouter
-                                    </button>
-                                    <button class="btn btn-gradient btn-circle btn-sm quick-add-btn d-md-none" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}" aria-label="Ajouter au panier">
-                                        <i class="fas fa-plus"></i>
-                                    </button>
-                                {% else %}
-                                    <span class="badge bg-secondary rounded-pill font-inter py-1.5 px-2.5">Rupture</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <div class="col-12 text-center py-5">
-                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
-                <h5 class="fw-semibold text-muted">Aucun article à la une pour le moment</h5>
-                <p class="text-muted small">Revenez bientôt pour découvrir nos nouveautés.</p>
-            </div>
-            {% endfor %}
-        </div>
+<section class="section-wrap">
+    <div class="section-heading">
+        <h2>Sélection <span>du Moment</span></h2>
     </div>
-</div>
+    <div class="tabs-row">
+        <button class="active">Nouveautés</button>
+        <button>Tendances</button>
+        <button>Best-sellers</button>
+        <button>Soldes</button>
+    </div>
+    <div class="product-grid four">
+        {% for product in products %}
+            {% include 'partials/product_card.html' %}
+        {% endfor %}
+    </div>
+</section>
+
+<section class="capsule section-wrap">
+    <div>
+        <p class="eyebrow">✦ Collection capsule</p>
+        <h2>La Pièce<br>Intemporelle</h2>
+        <p>Découvrez notre blazer iconique en laine vierge, imaginé pour traverser les saisons avec une élégance inégalée. Disponible en édition limitée.</p>
+        <a href="{% url 'products_list' %}" class="btn-gold">Commander maintenant</a>
+    </div>
+    <div class="capsule-visual">
+        <i class="fas fa-user-tie"></i>
+    </div>
+</section>
+
+<section class="newsletter">
+    <h2>Restez dans la tendance</h2>
+    <p>Recevez nos nouvelles collections, offres exclusives et conseils style en avant-première.</p>
+    <form>
+        <input type="email" placeholder="Votre adresse email">
+        <button type="button">S'inscrire</button>
+    </form>
+</section>
 {% endblock %}

@@ -1,0 +1,26 @@
+<article class="product-card">
+    <a class="product-media product-bg-{{ product.color|default:'cream' }}" href="{% if use_demo %}{% url 'product_detail' product.slug %}{% else %}{% url 'product_detail' product.slug %}{% endif %}">
+        {% if product.badge %}<span class="badge-dark">{{ product.badge }}</span>{% endif %}
+        {% if product.discount %}<span class="badge-sale">{{ product.discount }}</span>{% endif %}
+        <button type="button" class="heart-btn" aria-label="Ajouter aux favoris"><i class="far fa-heart"></i></button>
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <i class="fas {{ product.icon|default:'fa-shirt' }} product-icon"></i>
+        {% endif %}
+    </a>
+    <div class="product-info">
+        <span class="product-brand">{{ product.brand|default:'Maison Elite' }}</span>
+        <a href="{% url 'product_detail' product.slug %}" class="product-name">{{ product.name }}</a>
+        <div class="stars">★★★★★ <small>({{ product.rating|default:47 }})</small></div>
+        <div class="product-bottom">
+            <strong>{{ product.price|floatformat:0 }}€</strong>
+            {% if product.old_price %}<del>{{ product.old_price }}€</del>{% endif %}
+            {% if not use_demo and product.id %}
+                <button class="add-round quick-add-btn" data-product-id="{{ product.id }}" data-url="{% url 'add_to_cart' product.id %}" aria-label="Ajouter au panier">+</button>
+            {% else %}
+                <a class="add-round" href="{% url 'product_detail' product.slug %}" aria-label="Voir le produit">+</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

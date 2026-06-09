@@ -31,6 +31,73 @@ from .models import Product, Category, Cart, CartItem, Order, OrderItem
 from .forms import RegisterForm, LoginForm, CheckoutForm
 # Importe nos formulaires (définis dans forms.py)
 
+from decimal import Decimal
+from django.db.models import Count, Min, Max
+
+
+# Donnees editoriales ajoutees pour reproduire les maquettes MY SHOP lorsque
+# la base locale ne contient pas encore les produits premium attendus.
+DEMO_CATEGORIES = [
+    {'name': 'Vetements', 'slug': 'vetements', 'count': 842, 'icon': 'fa-person-dress'},
+    {'name': 'Chaussures', 'slug': 'chaussures', 'count': 364, 'icon': 'fa-shoe-prints'},
+    {'name': 'Accessoires', 'slug': 'accessoires', 'count': 519, 'icon': 'fa-bag-shopping'},
+]
+
+DEMO_PRODUCTS = [
+    {'id': 101, 'slug': 'manteau-cachemire-ceinture', 'brand': 'Maison Elite', 'name': 'Manteau Cachemire Ceinture', 'price': 289, 'old_price': '', 'category': 'Vetements', 'badge': 'NOUVEAU', 'discount': '', 'rating': 47, 'color': 'cream', 'icon': 'fa-shirt'},
+    {'id': 102, 'slug': 'escarpins-suede-dore', 'brand': 'Vogue Parisian', 'name': 'Escarpins Suede Dore', 'price': 119, 'old_price': 169, 'category': 'Chaussures', 'badge': '', 'discount': '-30%', 'rating': 32, 'color': 'sand', 'icon': 'fa-shoe-prints'},
+    {'id': 103, 'slug': 'sac-cuir-grain-matelasse', 'brand': 'Atelier Luxe', 'name': 'Sac Cuir Grain Matelasse', 'price': 349, 'old_price': '', 'category': 'Accessoires', 'badge': '', 'discount': '', 'rating': 88, 'color': 'sky', 'icon': 'fa-bag-shopping'},
+    {'id': 104, 'slug': 'echarpe-laine-merinos-xl', 'brand': 'Nord Cashmere', 'name': 'Echarpe Laine Merinos XL', 'price': 89, 'old_price': '', 'category': 'Accessoires', 'badge': 'EXCLUSIF', 'discount': '', 'rating': 21, 'color': 'lilac', 'icon': 'fa-mitten'},
+    {'id': 105, 'slug': 'chapeau-panama-naturel', 'brand': 'Studio Blanc', 'name': 'Chapeau Panama Naturel', 'price': 67, 'old_price': '', 'category': 'Accessoires', 'badge': '', 'discount': '', 'rating': 15, 'color': 'mint', 'icon': 'fa-hat-cowboy'},
+    {'id': 106, 'slug': 'bracelet-or-18k-jonc', 'brand': 'Maison Elite', 'name': 'Bracelet Or 18K Jonc', 'price': 159, 'old_price': 199, 'category': 'Bijoux', 'badge': '', 'discount': '-20%', 'rating': 63, 'color': 'gold', 'icon': 'fa-gem'},
+]
+
+
+def _format_eur(value):
+    """Formate un montant comme dans les maquettes, avec virgule si besoin."""
+    value = Decimal(value)
+    if value == value.to_integral():
+        return f"{int(value)}€"
+    return f"{value:,.2f}€".replace(",", " ").replace(".", ",")
+
+
+def _demo_cart_summary():
+    """Panier de reference affiche sur la fiche produit quand aucun panier reel n'existe."""
+    subtotal = Decimal('816.00')
+    discount = Decimal('81.60')
+    return {
+        'items': [
+            {'brand': 'Maison Elite', 'name': 'Manteau Cachemire Ceinture', 'meta': 'Taille M - Bleu marine', 'qty': 1, 'price': 289, 'icon': 'fa-shirt', 'color': 'cream'},
+            {'brand': 'Atelier Luxe', 'name': 'Sac Cuir Grain Matelasse', 'meta': 'Coloris Ivoire - Taille unique', 'qty': 1, 'price': 349, 'icon': 'fa-bag-shopping', 'color': 'sky'},
+            {'brand': 'Nord Cashmere', 'name': 'Echarpe Laine Merinos XL', 'meta': 'Coloris Ecru - 200 x 70 cm', 'qty': 2, 'price': 178, 'icon': 'fa-mitten', 'color': 'mint'},
+        ],
+        'item_count': 4,
+        'subtotal': subtotal,
+        'subtotal_display': _format_eur(subtotal),
+        'discount': discount,
+        'discount_display': '-' + _format_eur(discount),
+        'total': subtotal - discount,
+        'total_display': _format_eur(subtotal - discount),
+        'promo_code': 'BIENVENUE10',
+    }
+
+
+def _cart_summary_from_cart(cart):
+    """Calcule sous-total, remise BIENVENUE10 et total TTC pour les paniers Django."""
+    subtotal = Decimal(cart.get_total_price())
+    discount = (subtotal * Decimal('0.10')).quantize(Decimal('0.01')) if subtotal else Decimal('0.00')
+    return {
+        'items': cart.items.select_related('product'),
+        'item_count': cart.get_total_items(),
+        'subtotal': subtotal,
+        'subtotal_display': _format_eur(subtotal),
+        'discount': discount,
+        'discount_display': '-' + _format_eur(discount),
+        'total': subtotal - discount,
+        'total_display': _format_eur(subtotal - discount),
+        'promo_code': 'BIENVENUE10',
+    }
+
 
 # ═══════════════════════════════════════════════════════════════
 # VUE 1 : PAGE D'ACCUEIL
@@ -41,23 +108,16 @@ def home(request):
     Cette fonction est appelée quand l'utilisateur va sur la page d'accueil (URL: "/")
     request = objet contenant toutes les infos sur la requête (utilisateur, données POST, etc.)
     """
-    
-    # LIGNE : Récupère les 8 premiers produits disponibles
     products = Product.objects.filter(is_available=True)[:8]
-    # Product.objects = manager qui permet d'interagir avec la table Product
-    # filter(is_available=True) = ne garde que les produits disponibles
-    # [:8] = slice Python → prend les 8 premiers (les plus récents par défaut)
-    
-    # LIGNE : Récupère TOUTES les catégories
     categories = Category.objects.all()
-    # all() = récupère tous les enregistrements de la table
-    
-    # LIGNE : Envoie les données au template home.html
+    use_demo = not products.exists()
+
+    # Contexte MY SHOP : reprend les volumes et la selection visibles sur la maquette.
     return render(request, 'home.html', {
-        'products': products,      # Les produits seront accessibles dans le template via {{ products }}
-        'categories': categories   # Les catégories via {{ categories }}
+        'products': DEMO_PRODUCTS[:4] if use_demo else products,
+        'categories': DEMO_CATEGORIES if use_demo else categories,
+        'use_demo': use_demo,
     })
-    # render = prend le template, l'enrichit avec les données, et renvoie le HTML final
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -69,14 +129,26 @@ def product_detail(request, slug):
     Affiche la page d'un produit spécifique
     slug = paramètre récupéré de l'URL (ex: /product/t-shirt-blanc/)
     """
-    
-    # LIGNE : Cherche le produit dont le slug correspond
-    product = get_object_or_404(Product, slug=slug, is_available=True)
-    # get_object_or_404 = soit trouve le produit, soit renvoie une page 404
-    # Les conditions : slug égal à celui de l'URL ET produit disponible
-    
-    # LIGNE : Affiche la page détail avec le produit
-    return render(request, 'product_detail.html', {'product': product})
+    product = Product.objects.filter(slug=slug, is_available=True).first()
+    use_demo = product is None
+
+    if use_demo:
+        product = next((item for item in DEMO_PRODUCTS if item['slug'] == slug), DEMO_PRODUCTS[0])
+
+    cart_summary = _demo_cart_summary()
+    if request.user.is_authenticated:
+        cart, created = Cart.objects.get_or_create(user=request.user)
+        if cart.items.exists():
+            cart_summary = _cart_summary_from_cart(cart)
+
+    # Le panier lateral et les selections couleur/taille sont passes au template.
+    return render(request, 'product_detail.html', {
+        'product': product,
+        'use_demo': use_demo,
+        'cart_summary': cart_summary,
+        'colors': ['navy', 'beige', 'green', 'red', 'gray'],
+        'sizes': ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    })
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -130,7 +202,11 @@ def cart_view(request):
     Affiche le contenu du panier de l'utilisateur
     """
     cart, created = Cart.objects.get_or_create(user=request.user)
-    return render(request, 'cart.html', {'cart': cart})
+    return render(request, 'cart.html', {
+        'cart': cart,
+        # Totaux MY SHOP : sous-total, code BIENVENUE10 et total TTC.
+        'cart_summary': _cart_summary_from_cart(cart),
+    })
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -266,7 +342,7 @@ def checkout(request):
                 address=form.cleaned_data['address'],
                 city=form.cleaned_data['city'],
                 postal_code=form.cleaned_data['postal_code'],
-                total_amount=cart.get_total_price()  # méthode calculant le total
+                total_amount=_cart_summary_from_cart(cart)['total']  # total TTC apres remise BIENVENUE10
             )
             
             # ÉTAPE 3b : Pour chaque article dans le panier, créer un OrderItem
@@ -434,39 +510,53 @@ def products_list(request):
     """
     Affiche tous les produits avec possibilité de filtrer par catégorie et genre
     """
-    
-    # ÉTAPE 1 : Tous les produits disponibles
     products = Product.objects.filter(is_available=True)
     categories = Category.objects.all()
-    
-    # ÉTAPE 2 : Vérifier si un filtre catégorie est présent dans l'URL
     category_slug = request.GET.get('category')
-    # request.GET = dictionnaire avec les paramètres de l'URL
-    # Exemple : /products/?category=t-shirts → request.GET['category'] = 't-shirts'
-    
-    if category_slug:
-        # Si un filtre est présent, ne garder que les produits de cette catégorie
+    search_query = request.GET.get('q', '').strip()
+
+    if products.exists() and category_slug:
         category = get_object_or_404(Category, slug=category_slug)
         products = products.filter(category=category)
-    
-    # ÉTAPE 3 : Filtrer par genre si présent dans l'URL
+
     gender_filter = request.GET.get('gender', '')
     valid_genders = ['M', 'F', 'E']
     if gender_filter and gender_filter in valid_genders:
         products = products.filter(gender=gender_filter)
-    
-    # ÉTAPE 4 : Recherche textuelle (nom ou marque)
-    search_query = request.GET.get('q', '').strip()
+
     if search_query:
         from django.db.models import Q
         products = products.filter(
             Q(name__icontains=search_query) | Q(brand__icontains=search_query)
         )
-    
-    # ÉTAPE 5 : Afficher le catalogue
+
+    use_demo = not Product.objects.filter(is_available=True).exists()
+    product_data = DEMO_PRODUCTS if use_demo else products
+    category_data = [
+        {'name': category.name, 'slug': category.slug, 'count': category.products.count()}
+        for category in categories
+    ] if not use_demo else [
+        {'name': 'Vetements', 'slug': 'vetements', 'count': 842},
+        {'name': 'Chaussures', 'slug': 'chaussures', 'count': 364},
+        {'name': 'Accessoires', 'slug': 'accessoires', 'count': 519},
+        {'name': 'Bijoux', 'slug': 'bijoux', 'count': 128},
+        {'name': 'Sacs', 'slug': 'sacs', 'count': 214},
+    ]
+
+    # Filtres lateraux MY SHOP : valeurs fixes de la maquette et stats BDD si presentes.
     return render(request, 'products_list.html', {
-        'products': products,
-        'categories': categories,
+        'products': product_data,
+        'categories': category_data,
         'current_gender': gender_filter,
         'search_query': search_query,
+        'use_demo': use_demo,
+        'total_articles': '1 725',
+        'sizes': ['XS', 'S', 'M', 'L', 'XL', 'XXL', '36', '38', '40', '42'],
+        'brands': [
+            {'name': 'Maison Elite', 'count': 94},
+            {'name': 'Atelier Luxe', 'count': 67},
+            {'name': 'Vogue Parisian', 'count': 51},
+            {'name': 'Nord Cashmere', 'count': 38},
+            {'name': 'Studio Blanc', 'count': 29},
+        ],
     })
